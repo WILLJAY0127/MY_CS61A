@@ -1,0 +1,6 @@
+# 第 5 周依赖（QLoRA，需要 NVIDIA GPU）
+transformers>=4.40
+peft>=0.10
+datasets>=2.19
+accelerate>=0.30
+bitsandbytes>=0.43

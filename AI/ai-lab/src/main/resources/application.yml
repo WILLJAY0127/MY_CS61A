@@ -1,0 +1,16 @@
+server:
+  port: 8080
+
+ai:
+  llm:
+    # 千帆 v2 的 OpenAI 兼容地址；换 OpenAI/DeepSeek/本地 vLLM 只改这里
+    base-url: https://qianfan.baidubce.com/v2
+    api-key: ${QIANFAN_API_KEY:}
+    default-model: ernie-4.5-8k-preview
+    connect-timeout: 3s
+    read-timeout: 60s
+    max-retries: 2
+
+logging:
+  level:
+    com.ailab: DEBUG
