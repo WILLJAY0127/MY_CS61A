@@ -2,12 +2,14 @@
 
 后端 AI 能力练习工程。目标不是做产品，而是把「模型调用、流式、重试、结构化输出、调用观测」这些底座亲手写一遍，后面第 2~8 周都在这上面加模块。
 
+工程是**多模块 Maven**，模块边界就是 8 周计划里的能力边界：现在只有 `ai-protocol` 和 `ai-app` 有代码，其余模块先占位，随周填充。
+
 ## 技术栈
 
 - Java 17 + Spring Boot 3.2.5（WebFlux / WebClient）
 - PostgreSQL 16 + pgvector（向量库，第 3 周启用）
 - Redis 7（会话、缓存、限流，第 2/5 周启用）
-- Maven
+- Maven（多模块）
 
 ## 快速开始
 
@@ -20,12 +22,41 @@ docker compose up -d
 # 2. 配千帆 API Key（控制台「应用接入」创建，bce-v3/ 开头）
 $env:QIANFAN_API_KEY="bce-v3/ALTAK-xxxx"
 
-# 3. 启动
-mvn spring-boot:run
+# 3. 首次构建：把各模块装进本地仓库（多模块必须这一步）
+mvn -DskipTests install
+
+# 4. 启动可执行模块
+mvn -pl ai-app spring-boot:run
 ```
 
-> 应用启动时会自动执行 `src/main/resources/db/schema.sql`（全部是 `IF NOT EXISTS`，幂等）。
+> 应用启动时会自动执行 `ai-app/src/main/resources/db/schema.sql`（全部是 `IF NOT EXISTS`，幂等）。
 > 所以 **必须先起 PostgreSQL**，否则启动会失败。
+>
+> 改了 `ai-protocol` 的代码之后，要重新 `mvn -DskipTests install`，否则 `ai-app` 用的还是本地仓库里的旧 jar。这是多模块唯一比单模块麻烦的地方。
+
+## 模块结构
+
+```
+ai-lab                       # 父 POM：只做模块聚合与版本管理
+├── ai-protocol              # 第 1 周 ✅ 协议层：LlmClient、DTO、重试、traceId 约定
+│   └── com/ailab/{llm, config}
+├── ai-workflow              # 第 2 周 ⏳ DAG 编排、变量插值、会话记忆
+├── ai-rag                   # 第 3~4 周 ⏳ 解析、切分、embedding、检索、重排
+├── ai-gateway               # 第 5、7 周 ⏳ 限流、缓存、多模型路由、成本
+├── ai-eval                  # 第 6 周 ⏳ 评估集、指标、回归基线
+└── ai-app                   # 第 1 周 ✅ 可执行入口：接口、异常处理、过滤器、落库
+    └── com/ailab/{api, extract, trace, log}
+```
+
+依赖方向是单向的：
+
+```
+ai-app ──> ai-workflow / ai-rag / ai-gateway / ai-eval ──> ai-protocol
+```
+
+`ai-protocol` 不依赖任何业务模块，所以换模型、加编排都不会反过来污染协议层。
+
+**为什么调用日志不在 protocol 里**：协议层只定义 `LlmCallObserver` 接口，`ai-app` 用 JDBC 实现它。这样 protocol 不需要依赖 JDBC，将来把日志改成写 Kafka 或打指标，也只换一个实现。
 
 ## 接口
 
@@ -70,38 +101,24 @@ curl.exe -X POST http://localhost:8080/ai/extract/invoice `
 
 模型输出不符合契约时返回 `422 INVALID_MODEL_OUTPUT`，而不是 500 或 502。
 
-## 目录结构
-
-```
-ai-lab
-├── src/main/java/com/ailab
-│   ├── llm/        # 协议层：统一 DTO、千帆实现、异常与重试
-│   ├── api/        # 对外接口与统一异常处理
-│   ├── trace/      # traceId 过滤器
-│   ├── log/        # 调用流水落库
-│   ├── extract/    # JSON Mode 结构化抽取
-│   └── config/     # WebClient、配置绑定
-└── src/main/resources
-    ├── application.yml
-    └── db/schema.sql
-```
-
 ## 现在 ai-lab 里都是第 1 周的东西吗？
 
-不是。现在大概是 **70% 第 1 周 + 30% 为后面埋的伏笔**：
+不是。是「第 1 周已实现 + 其余模块按计划占位」：
 
-| 目录 / 内容 | 属于哪周 | 状态 |
+| 模块 / 内容 | 属于哪周 | 状态 |
 | --- | --- | --- |
-| `llm/` 协议封装、重试、错误映射 | 第 1 周 | ✅ 已完成 |
-| `api/ChatController` 同步 + 流式 | 第 1 周 | ✅ 已完成 |
-| `trace/` + `log/` + `llm_call_log` 表 | 第 1 周 | ✅ 已完成 |
-| `extract/` JSON Mode 发票抽取 | 第 1 周 | ✅ 已完成 |
-| `db/schema.sql` 里的 `kb_document` / `kb_chunk` / `vector(1024)` | 第 3~4 周 | ⏳ 建了表，代码还没接 |
-| `docker-compose.yml` 里的 Redis | 第 2 周（会话记忆）/ 第 5 周（限流缓存） | ⏳ 起了容器，还没用 |
-| 工作流引擎（Node / WorkflowEngine） | 第 2 周 | ❌ 未开始 |
-| RAG 解析、切分、检索、重排 | 第 3~4 周 | ❌ 未开始 |
+| `ai-protocol`：协议封装、重试、错误映射 | 第 1 周 | ✅ 已完成 |
+| `ai-app`：同步 + 流式接口 | 第 1 周 | ✅ 已完成 |
+| `ai-app/trace` + `ai-app/log` + `llm_call_log` | 第 1 周 | ✅ 已完成 |
+| `ai-app/extract` JSON Mode 发票抽取 | 第 1 周 | ✅ 已完成 |
+| `schema.sql` 里的 `kb_document` / `kb_chunk` / `vector(1024)` | 第 3~4 周 | ⏳ 建了表，代码没接 |
+| `docker-compose.yml` 里的 Redis | 第 2 / 5 周 | ⏳ 起了容器，还没用 |
+| `ai-workflow` | 第 2 周 | ⏳ 空模块 |
+| `ai-rag` | 第 3~4 周 | ⏳ 空模块 |
+| `ai-gateway` | 第 5、7 周 | ⏳ 空模块 |
+| `ai-eval` | 第 6 周 | ⏳ 空模块 |
 
-一句话：**第 1 周已经完整可跑，第 3 周的地基（表结构）顺手埋好了，Redis 先起着但没接线。**
+一句话：**第 1 周已经完整可跑，模块骨架按 8 周计划一次性搭好，后面每周只往对应模块里填代码。**
 
 ## 常见问题
 
@@ -111,6 +128,9 @@ PowerShell 里 `curl` 是 `Invoke-WebRequest` 的别名，必须写 `curl.exe`�
 **Q：启动报 `Connection to localhost:5432 refused`？**
 没起 PostgreSQL，先 `docker compose up -d`。
 
+**Q：改了 `ai-protocol` 但运行行为没变？**
+多模块下要重新 `mvn -DskipTests install`，或者用 `mvn -pl ai-app -am spring-boot:run` 让 Maven 先构建依赖模块。
+
 **Q：流式接口返回很快但只在最后一次性输出？**
 客户端缓冲问题。`curl.exe` 要加 `-N`；Nginx 反代要关 `proxy_buffering`。
 
@@ -118,7 +138,7 @@ PowerShell 里 `curl` 是 `Invoke-WebRequest` 的别名，必须写 `curl.exe`�
 流式调用的 usage 在最后一个分片里，已经开启 `stream_options.include_usage`，但部分模型不返回，此时 token 字段为空是正常的。
 
 **Q：想换成 DeepSeek / 本地 vLLM？**
-只改 `application.yml` 的 `ai.llm.base-url`、`api-key`、`default-model`，代码不用动。
+只改 `ai-app/src/main/resources/application.yml` 的 `ai.llm.base-url`、`api-key`、`default-model`，代码不用动。
 
 ## 与 8 周计划的关系
 

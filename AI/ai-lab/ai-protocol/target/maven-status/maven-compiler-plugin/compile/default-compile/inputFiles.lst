@@ -1,0 +1,15 @@
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\LlmCallObserver.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\config\LlmProperties.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\LlmCallRecord.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\ChatRequest.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\TokenUsage.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\config\LlmClientConfig.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\QianfanLlmClient.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\TraceContext.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\LlmException.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\UpstreamChatResponse.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\ChatResponse.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\UpstreamChatRequest.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\ChatMessage.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\ResponseFormat.java
+D:\myfile\MY_CS61A\AI\ai-lab\ai-protocol\src\main\java\com\ailab\llm\LlmClient.java
