@@ -67,11 +67,12 @@ bash scripts/deploy.sh
 ## 阶段 A 验收自测
 
 ```powershell
-# 1. 全部服务健康
+# 1. 看健康状态（api/postgres/redis 应为 healthy，web 为 Up）
 docker compose ps
 
-# 2. 重启后数据不丢
-docker compose restart
+# 2. 删容器重建后数据不丢（restart 验证不了持久化，容器和可写层都还在）
+docker compose down
+docker compose up -d
 docker compose exec postgres psql -U app -d app -c "\dt"
 
 # 3. 镜像大小
@@ -81,7 +82,7 @@ docker images --format "{{.Repository}} {{.Size}}"
 docker compose logs --tail=20 api
 ```
 
-达标线：全新机器 clone → 可访问 ≤ 30 分钟；重启数据不丢；前端镜像 < 50MB、后端 < 300MB。
+达标线：全新机器 clone → 可访问 ≤ 30 分钟；删掉容器重建后数据不丢；前端镜像 < 50MB、后端 < 300MB。
 
 ## 阶段 B 上线时补的三件事
 
