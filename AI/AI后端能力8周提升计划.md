@@ -150,14 +150,17 @@ Dify 只是入口，不是方向。应用层的底座是同一套：**模型调�
 **验收**
 - 终端 curl 能看到逐字流式输出，断开连接后服务端能释放资源
 - 故意把 key 配错 / 超时，能触发重试并返回统一错误体
+- 能说清 `temperature`、`top_p`、`presence/frequency_penalty` 分别控制什么，以及为什么通常只调一个
 - 能说清楚 `temperature` 调高调低在你的场景里分别会怎样
 
 **本周参考**
-- ★ 千帆 API 文档（cloud.baidu.com/doc/WENXINWORKSHOP）：只读「Chat API」和「错误码」
-- ★ DeepSeek API 文档（api-docs.deepseek.com）：中文、OpenAI 兼容，适合对照字段
-- OpenAI API Reference（platform.openai.com/docs/api-reference/chat）：参数语义的权威来源
-- MDN「Server-sent events」：20 分钟，流式实现靠它
-- 视频：DeepLearning.AI 免费短课《ChatGPT Prompt Engineering for Developers》（约 1.5h，有中文字幕）
+- ★ 千帆文档中心（模型服务入口）：https://cloud.baidu.com/doc/qianfan/s/1mh4su5jg
+  左侧导航找「推理服务 API V2 → 对话 Chat」；文档域名近期从 WENXINWORKSHOP 迁到 qianfan，深链会变，建议用站内搜索「对话 Chat」
+- ★ DeepSeek 对话补全（中文、OpenAI 兼容，最适合对照字段）：https://api-docs.deepseek.com/zh-cn/api/create-chat-completion
+  DeepSeek 错误码：https://api-docs.deepseek.com/zh-cn/quick_start/error_codes
+- OpenAI Chat API Reference（参数语义的权威来源）：https://platform.openai.com/docs/api-reference/chat
+- MDN「使用 Server-sent events」（20 分钟，中文）：https://developer.mozilla.org/zh-CN/docs/Web/API/Server-sent_events/Using_server-sent_events
+- 视频：DeepLearning.AI《ChatGPT Prompt Engineering for Developers》（约 1.5h，有中文字幕）：https://www.deeplearning.ai/short-courses/chatgpt-prompt-engineering-for-developers/
 
 ---
 
@@ -186,10 +189,12 @@ Dify 只是入口，不是方向。应用层的底座是同一套：**模型调�
 - 能指出 Dify 哪个节点在「偷偷」做什么（比如检索节点内部的分块与 topK 默认值）
 
 **本周参考**
-- ★ Dify 官方文档（docs.dify.ai）：只看「工作流」「知识库」两章的结构说明
-- ★ Dify 源码：`api/core/workflow` 看 DAG 调度，`api/core/rag` 看检索链路
-- Learn Prompting（learnprompting.org，有中文版）：提示词结构化
-- Anthropic Prompt Engineering 文档：讲得克制，没有玄学
+- ★ Dify 官方文档（中文）：https://docs.dify.ai/zh-hans —— 只看「工作流」「知识库」两章的结构说明
+- ★ Dify 源码：
+  - DAG 调度：https://github.com/langgenius/dify/tree/main/api/core/workflow
+  - 检索链路：https://github.com/langgenius/dify/tree/main/api/core/rag
+- Learn Prompting（有中文版）：https://learnprompting.org/
+- Anthropic Prompt Engineering 指南（讲得克制，没有玄学）：https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/overview
 
 ---
 
@@ -220,10 +225,10 @@ A 距离接近 0，B 约 1.41。三句话结论：embedding 把文本映射成�
 - 抽查 5 个 chunk，能说清为什么这样切、切坏的怎么调
 
 **本周参考**
-- ★ pgvector README（github.com/pgvector/pgvector）：只读 Indexing 和 Operators 两节
-- PostgreSQL 官方 Tutorial（postgresql.org/docs/current/tutorial.html）：第 1~3 章够用
-- ★ «RAG From Scratch»（LangChain YouTube 系列 + GitHub 仓库）：英文，分块到重排全流程有代码
-- Pinecone Learn（pinecone.io/learn）：向量检索概念讲得最直白
+- ★ pgvector README：https://github.com/pgvector/pgvector —— 只读 Indexing 和 Operators 两节
+- PostgreSQL 官方 Tutorial：https://www.postgresql.org/docs/current/tutorial.html —— 第 1~3 章够用
+- ★ RAG From Scratch（LangChain 系列 + 代码仓库）：https://github.com/langchain-ai/rag-from-scratch
+- Pinecone Learn（向量检索概念讲得最直白）：https://www.pinecone.io/learn/
 
 ---
 
@@ -246,10 +251,11 @@ A 距离接近 0，B 约 1.41。三句话结论：embedding 把文本映射成�
 - 给定一个答错的 case，能按「分块 → 召回 → 重排 → prompt」逐层定位原因
 
 **本周参考**
-- Anthropic «Contextual Retrieval» 工程博客：讲清为什么单纯切分不够
-- 论文《Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks》：读摘要和图即可
-- «RAG From Scratch» 后半段：混合检索与重排的代码实现
-- LangChain4j 检索相关源码：对照看它怎么拼 prompt 和做 rerank
+- Anthropic《Contextual Retrieval》工程博客（讲清为什么单纯切分不够）：https://www.anthropic.com/news/contextual-retrieval
+- RAG 原始论文（读摘要和图即可）：https://arxiv.org/abs/2005.11401
+- RAG From Scratch 后半段（混合检索与重排的代码）：https://github.com/langchain-ai/rag-from-scratch
+- LangChain4j RAG 文档（对照看它怎么拼 prompt、做 rerank）：https://docs.langchain4j.dev/tutorials/rag
+- Spring AI RAG 文档：https://docs.spring.io/spring-ai/reference/api/retrieval-augmented-generation.html
 
 ---
 
@@ -277,10 +283,10 @@ A 距离接近 0，B 约 1.41。三句话结论：embedding 把文本映射成�
 - 能演示跨租户隔离：A 租户的提问检索不到 B 租户的文档
 
 **本周参考**
-- ★ Spring WebFlux 官方文档：只读 Streaming / SSE 部分
-- Resilience4j 文档：重试、熔断、限流的配置项
-- Redis 官方文档的 rate limiting 模式：令牌桶的两种实现
-- Google SRE Book（免费在线）：稳定性思维，按需翻章节
+- ★ Spring WebFlux 官方文档（只读 Streaming / SSE 部分）：https://docs.spring.io/spring-framework/reference/web/webflux.html
+- Resilience4j 文档（重试、熔断、限流的配置项）：https://resilience4j.readme.io/docs
+- Redis 官方命令文档（限流用 INCR + EXPIRE 实现，看 INCR 页即可）：https://redis.io/docs/latest/commands/incr/
+- Google SRE Book（免费在线，稳定性思维，按需翻章节）：https://sre.google/sre-book/table-of-contents/
 
 ---
 
@@ -305,9 +311,12 @@ A 距离接近 0，B 约 1.41。三句话结论：embedding 把文本映射成�
 - 能说清某次改动让哪个指标动了多少、为什么动
 
 **本周参考**
-- ★ RAGAS 文档（docs.ragas.io）：理解 recall / faithfulness 的定义，Java 侧照着实现简化版
-- 论文《RAGAS》与《Judging LLM-as-a-Judge (MT-Bench)》：评估方法绕不开的两篇
-- Micrometer + Prometheus + Grafana 快速上手：够搭指标面板即可
+- ★ RAGAS 文档（recall / faithfulness 的定义，Java 侧照着实现简化版）：https://docs.ragas.io/
+- RAGAS 论文：https://arxiv.org/abs/2309.15217
+- LLM-as-a-Judge 论文（MT-Bench）：https://arxiv.org/abs/2306.05685
+- Micrometer 文档：https://docs.micrometer.io/micrometer/reference/
+- Prometheus 文档：https://prometheus.io/docs/introduction/overview/
+- Grafana 文档：https://grafana.com/docs/
 
 ---
 
@@ -335,10 +344,11 @@ A 距离接近 0，B 约 1.41。三句话结论：embedding 把文本映射成�
 - 能讲清 MCP 与 function calling 的关系：前者是工具的接入协议，后者是模型调用工具的方式
 
 **本周参考**
-- ★ Anthropic《Building effective agents》：讲清什么时候不该用 Agent
-- ★ 12-Factor Agents（github.com/humanlayer/12-factor-agents）：工程落地清单，比论文实用
-- OpenAI Function Calling 指南：工具 schema 的写法
-- ReAct 论文：理解「思考-行动-观察」循环的来源
+- ★ Anthropic《Building effective agents》（讲清什么时候不该用 Agent）：https://www.anthropic.com/engineering/building-effective-agents
+- ★ 12-Factor Agents（工程落地清单，比论文实用）：https://github.com/humanlayer/12-factor-agents
+- OpenAI Function Calling 指南（工具 schema 的写法）：https://platform.openai.com/docs/guides/function-calling
+- ReAct 论文（「思考-行动-观察」循环的来源）：https://arxiv.org/abs/2210.03629
+- MCP 官方文档（协议与三种能力）：https://modelcontextprotocol.io/
 
 ---
 
@@ -357,10 +367,10 @@ A 距离接近 0，B 约 1.41。三句话结论：embedding 把文本映射成�
 - 能用 STAR 讲清一个案例：你负责哪个模块、遇到什么技术问题、指标从多少到多少
 
 **本周参考**
-- vLLM 文档：只读 Quickstart 和 PagedAttention 概念
-- Ollama 文档：本地起个 qwen 就能测
-- ★ Karpathy《Intro to LLMs》（1 小时视频）：理解 token、上下文、推理成本
-- 3Blue1Brown 的 Transformer 可视化：30 分钟建立直觉即可
+- vLLM 文档（只读 Quickstart 和 PagedAttention 概念）：https://docs.vllm.ai/
+- Ollama 文档（本地起个 qwen 就能测）：https://ollama.com/
+- ★ Karpathy《Intro to LLMs》（1 小时视频，理解 token / 上下文 / 推理成本）：https://www.youtube.com/watch?v=zjkBMFhNj_g
+- 3Blue1Brown 的 Transformer 可视化（30 分钟建立直觉）：https://www.youtube.com/watch?v=wjZofJX0v4M
 
 ---
 
@@ -510,12 +520,16 @@ Java 侧最省事的传参方式：把向量拼成 `"[0.1,0.2,...]"` 字符串�
 ## 全局参考与阅读原则
 
 **中文开源教程**（系统性补课用，别一开始就啃）
-- Datawhale `llm-universe`：应用层实战，GitHub 开源
-- Datawhale `self-llm`：部署与微调，第 8 周选做再看
-- 阿里云百炼 / 千帆「知识库」产品文档：对照你自己的 Dify 用法看差异
+- Datawhale `llm-universe`（应用层实战）：https://github.com/datawhalechina/llm-universe
+- Datawhale `self-llm`（部署与微调，第 8 周选做再看）：https://github.com/datawhalechina/self-llm
+- 千帆「应用开发 / 知识库」文档：https://cloud.baidu.com/doc/qianfan/s/hmh4stph5
+- 阿里云百炼（Model Studio）文档：https://help.aliyun.com/zh/model-studio/
 
 **Python 侧**（仅按补充章节使用）
-- FastAPI 官方教程、`uv` 环境管理、RAGAS 文档、sentence-transformers 文档
+- FastAPI 官方教程（中文）：https://fastapi.tiangolo.com/zh/
+- uv 环境管理：https://docs.astral.sh/uv/
+- RAGAS 文档：https://docs.ragas.io/
+- sentence-transformers 文档：https://sbert.net/
 
 **阅读原则**
 1. 官方文档优先于博客和视频，视频只用来建立直觉
