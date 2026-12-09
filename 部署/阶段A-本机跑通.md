@@ -44,7 +44,7 @@ Docker 官方有一套 10 个 Part 的入门教程（workshop），用一个小 
 
 ### 3 小时最小成果（先拿到能跑的东西，再谈深入）
 
-如果你不想先花 3.5 小时看教程，可以用下面这条更短的路径，**直接在 [Play with Docker](https://labs.play-with-docker.com/) 里做完，不装任何东西**：
+如果你不想先花 3.5 小时看教程，可以用下面这条更短的路径，在本机做完。Docker 装法见第 1 节：
 
 | 步骤 | 做什么 | 产出 |
 | --- | --- | --- |
@@ -57,12 +57,9 @@ Docker 官方有一套 10 个 Part 的入门教程（workshop），用一个小 
 
 ### 每站入口
 
-### 每站入口
-
-- **第 1 站 概念**：https://docs.docker.com/get-started/docker-overview/
-- **第 2~5 站 官方 workshop**：https://docs.docker.com/get-started/workshop/
+- **概念**：https://docs.docker.com/get-started/docker-overview/
+- **官方 workshop（Part 1~9）**：https://docs.docker.com/get-started/workshop/
   进入后看左侧导航的 Part 1 到 Part 10，按顺序做。它是一步一条命令带你敲，每步都解释为什么，这正是「抄命令」和「学会」的区别。
-- **没有环境也能练**：https://labs.play-with-docker.com/ （浏览器里给 4 小时临时 Docker 环境，不用装任何东西）
 
 ### 怎么读 Docker 官方文档（比读哪一篇更重要）
 
@@ -79,11 +76,38 @@ Docker 文档每页结构固定，按这个顺序看效率最高：
 
 https://yeasy.gitbook.io/docker_practice —— 中文入门书，概念讲得顺，但版本偏旧（部分命令参数已变），只当辅助理解。
 
-> 走完第 5 站再回来做第 2 节。跳过这一步直接抄命令，结果就是「跑通了但不知道为什么」，换个项目又不会。
+> 走完 Part 1~9（跳过 Part 4 和 Part 10）再回来做第 2 节。跳过这一步直接抄命令，结果就是「跑通了但不知道为什么」，换个项目又不会。
 
-## 1. 前置条件
+## 1. 环境：装 Docker（没装过就看这节）
 
-- [ ] 有 Docker（本地 Docker Desktop 或 WSL2 里的 Docker 均可）
+Windows 上两条路，选一条，都是官方文档：
+
+| 方式 | 适合 | 入口 |
+| --- | --- | --- |
+| WSL2 + Docker Engine（推荐） | 想贴近生产的 Linux 环境 | https://docs.docker.com/engine/install/ubuntu/ |
+| Docker Desktop | 想最快跑起来，带图形界面 | https://docs.docker.com/desktop/setup/install/windows-install/ |
+
+WSL2 方式的第一步（管理员 PowerShell，装完重启）：
+
+```powershell
+wsl --install -d Ubuntu-22.04
+```
+
+然后在 Ubuntu 终端里按上面官方文档装 Engine，最后把当前用户加进 `docker` 组并重新登录。
+
+装完用三条命令验证：
+
+```bash
+docker version          # 要有 Client 和 Server 两段
+docker compose version  # 要有版本号
+docker run --rm hello-world
+```
+
+国内拉镜像慢的话，先配镜像加速器（WSL2 改 `/etc/docker/daemon.json`，Desktop 在 Settings → Docker Engine），再重启 Docker，否则 `hello-world` 也可能卡住。
+
+**前置检查**
+
+- [ ] 上面三条验证命令都通过
 - [ ] 有 `部署/starter-kit` 目录
 - [ ] 知道自己的前端是 React（Vite）还是 CRA，构建产物目录是 `dist` 还是 `build`
 
