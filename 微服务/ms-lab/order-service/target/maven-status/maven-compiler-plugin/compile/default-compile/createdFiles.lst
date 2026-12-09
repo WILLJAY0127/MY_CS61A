@@ -1,0 +1,4 @@
+com\mslab\order\FeignConfig.class
+com\mslab\order\InventoryClient.class
+com\mslab\order\OrderApplication.class
+com\mslab\order\OrderController.class

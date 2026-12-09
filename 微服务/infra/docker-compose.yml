@@ -1,0 +1,56 @@
+# 微服务实验基础设施（仅开发环境）
+# 生产环境不要把 Nacos / PG / Redis 端口暴露到公网
+
+services:
+  nacos:
+    image: nacos/nacos-server:v2.3.2
+    container_name: ms-nacos
+    environment:
+      MODE: standalone
+      NACOS_AUTH_ENABLE: "false"
+      JVM_XMS: 256m
+      JVM_XMX: 512m
+    ports:
+      - "8848:8848"
+      - "9848:9848"
+    volumes:
+      - nacos-logs:/home/nacos/logs
+    restart: unless-stopped
+
+  sentinel:
+    image: bladex/sentinel-dashboard:1.8.8
+    container_name: ms-sentinel
+    ports:
+      - "8858:8858"
+    restart: unless-stopped
+
+  zipkin:
+    image: openzipkin/zipkin:3
+    container_name: ms-zipkin
+    ports:
+      - "9411:9411"
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: ms-postgres
+    environment:
+      POSTGRES_DB: msdemo
+      POSTGRES_USER: msdemo
+      POSTGRES_PASSWORD: msdemo
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: ms-redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+volumes:
+  nacos-logs:
+  pgdata:
