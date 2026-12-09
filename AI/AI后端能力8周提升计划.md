@@ -140,7 +140,7 @@ Dify 只是入口，不是方向。应用层的底座是同一套：**模型调�
 
 **练习**
 1. 建 Spring Boot 工程，用 `WebClient` 封装 `LlmClient`：统一入参、超时、重试（指数退避，最多 3 次）、错误码映射
-2. 实现两个接口：`POST /ai/chat`（同步）和 `GET /ai/chat/stream`（返回 `SseEmitter` 或 `Flux<ServerSentEvent>`）
+2. 实现两个接口：`POST /ai/chat`（同步）和 `POST /ai/chat/stream`（返回 `Flux<ServerSentEvent>`；对话内容必须放请求体，所以不能用 GET）
 3. 记录每次调用：model、耗时、输入/输出 token、traceId，写进日志和一张调用表
 4. 用 JSON Mode 做一个「抽取发票字段」的接口，强制返回结构化 JSON 并做 schema 校验
 

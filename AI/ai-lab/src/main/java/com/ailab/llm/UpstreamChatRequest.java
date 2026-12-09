@@ -16,7 +16,8 @@ public record UpstreamChatRequest(
         @JsonProperty("top_p") Double topP,
         @JsonProperty("max_tokens") int maxTokens,
         boolean stream,
-        @JsonProperty("stream_options") StreamOptions streamOptions) {
+        @JsonProperty("stream_options") StreamOptions streamOptions,
+        @JsonProperty("response_format") ResponseFormat responseFormat) {
 
     public record StreamOptions(@JsonProperty("include_usage") boolean includeUsage) {
     }

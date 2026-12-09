@@ -30,3 +30,26 @@ CREATE INDEX IF NOT EXISTS idx_kb_chunk_embedding
     ON kb_chunk USING hnsw (embedding vector_cosine_ops);
 
 CREATE INDEX IF NOT EXISTS idx_kb_chunk_doc_id ON kb_chunk (doc_id);
+
+-- ============================================================
+-- 第 1 周：模型调用流水。一次请求一行，traceId 用来串起整条链路。
+-- 这张表回答三个问题：调了哪个模型、花了多少 token、慢在哪一步。
+-- ============================================================
+CREATE TABLE IF NOT EXISTS llm_call_log (
+    id                 BIGSERIAL PRIMARY KEY,
+    trace_id           VARCHAR(64)  NOT NULL,
+    endpoint           VARCHAR(32)  NOT NULL,
+    model              VARCHAR(128),
+    prompt_tokens      INT,
+    completion_tokens  INT,
+    total_tokens       INT,
+    latency_ms         BIGINT       NOT NULL,
+    first_token_ms     BIGINT,
+    status             VARCHAR(16)  NOT NULL,
+    error_message      TEXT,
+    created_at         TIMESTAMPTZ  NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS idx_llm_call_log_trace_id ON llm_call_log (trace_id);
+CREATE INDEX IF NOT EXISTS idx_llm_call_log_created_at ON llm_call_log (created_at DESC);
+

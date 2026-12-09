@@ -28,7 +28,10 @@ public record ChatRequest(
 
         @Min(value = 1, message = "maxTokens 至少为 1")
         @Max(value = 32768, message = "maxTokens 过大")
-        Integer maxTokens) {
+        Integer maxTokens,
+
+        // 结构化输出：传 {"type":"json_object"} 时模型必须返回一个 JSON 对象
+        ResponseFormat responseFormat) {
 
     public String modelOrDefault(String fallback) {
         return model == null || model.isBlank() ? fallback : model;

@@ -11,6 +11,21 @@ ai:
     read-timeout: 60s
     max-retries: 2
 
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/ailab
+    username: ailab
+    password: ailab
+    hikari:
+      maximum-pool-size: 5
+      # 只写调用日志，连接少一点，别和后面的业务库抢资源
+      minimum-idle: 1
+  sql:
+    init:
+      # schema.sql 里都是 IF NOT EXISTS，每次启动执行一遍是幂等的
+      mode: always
+      schema-locations: classpath:db/schema.sql
+
 logging:
   level:
     com.ailab: DEBUG
