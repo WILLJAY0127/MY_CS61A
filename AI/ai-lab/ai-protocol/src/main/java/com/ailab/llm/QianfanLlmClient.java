@@ -177,6 +177,8 @@ public class QianfanLlmClient implements LlmClient {
                 request.temperatureOrDefault(),
                 request.topP(),
                 request.maxTokensOrDefault(),
+                request.presencePenalty(),
+                request.frequencyPenalty(),
                 stream,
                 stream ? new UpstreamChatRequest.StreamOptions(true) : null,
                 request.responseFormat());

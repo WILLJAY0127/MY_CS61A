@@ -15,6 +15,8 @@ public record UpstreamChatRequest(
         double temperature,
         @JsonProperty("top_p") Double topP,
         @JsonProperty("max_tokens") int maxTokens,
+        @JsonProperty("presence_penalty") Double presencePenalty,
+        @JsonProperty("frequency_penalty") Double frequencyPenalty,
         boolean stream,
         @JsonProperty("stream_options") StreamOptions streamOptions,
         @JsonProperty("response_format") ResponseFormat responseFormat) {

@@ -30,6 +30,16 @@ public record ChatRequest(
         @Max(value = 32768, message = "maxTokens 过大")
         Integer maxTokens,
 
+        // 话题重复惩罚：值越大越不愿意重复已出现的话题，一般保持默认 0
+        @DecimalMin(value = "-2.0", message = "presencePenalty 不能小于 -2")
+        @DecimalMax(value = "2.0", message = "presencePenalty 不能大于 2")
+        Double presencePenalty,
+
+        // 词频重复惩罚：值越大越不愿意重复用词，一般保持默认 0
+        @DecimalMin(value = "-2.0", message = "frequencyPenalty 不能小于 -2")
+        @DecimalMax(value = "2.0", message = "frequencyPenalty 不能大于 2")
+        Double frequencyPenalty,
+
         // 结构化输出：传 {"type":"json_object"} 时模型必须返回一个 JSON 对象
         ResponseFormat responseFormat) {
 

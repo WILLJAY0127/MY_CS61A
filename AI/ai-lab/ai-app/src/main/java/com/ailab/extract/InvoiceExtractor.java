@@ -51,6 +51,8 @@ public class InvoiceExtractor {
                 0.0,                 // 抽取任务温度必须接近 0，别让模型发挥
                 null,
                 800,
+                null,
+                null,
                 ResponseFormat.jsonObject());
 
         return llmClient.chat(request)
