@@ -8,26 +8,53 @@
 
 > 本节的取舍依据见 [技术文档甄选准则](../杂的文/方法/技术文档甄选准则.md)：必读 / 按条件读 / 别读 三分类，以及四个判断问题。以后学 K8s、PG、Nginx 都用同一套方法。
 
-这份文档原来写成「任务驱动」：直接告诉你做什么，默认你已经懂。你要的是「文档驱动」：先知道 Docker 官方是怎么教的，再回头做自己的项目。顺序反过来，路就顺了。
+Docker 官方文档在 2026 年重构过：入门内容从 `Get started` 搬到了 **`Learn` 下的「学习路径（learning paths）」**。一条路径 = 一个明确产出 + 4~7 篇短文，每篇 12~25 分钟。它比你印象里那个 10 个 Part 的 workshop 更好用，因为按「产出」组织，不按「功能」罗列。
 
-Docker 官方有一套 10 个 Part 的入门教程（workshop），用一个小 todo 应用讲完全部核心概念，顺序设计得很好：先跑容器 → 再讲数据怎么不丢 → 再讲多容器 → **最后才讲镜像怎么瘦身（多阶段构建是第 9 个 Part，不是第一步）**。
+本节所有地址都在 **2026-12-10 逐个打开核对过**。Docker 改版很勤，如果哪天再 404，从 https://docs.docker.com/learn/paths/ 重新找，不要凭记忆拼 URL。
 
-### 甄选结果：10 个 Part 只做 7 个
+### 甄选结果：两条路径 8 篇，做 7 篇
 
-官方 workshop 一共 10 个 Part，但不是每个都值得现在花时间。下面这张表就是「甄选」——**必做 7 个，速览 1 个，跳过 2 个**，必读合计约 4 小时。
+两条路径正好覆盖阶段 A 需要的全部概念：跑容器 → 保住数据 → 多容器 → 写 Dockerfile → 压小镜像。合计约 2 小时 20 分钟。
 
-| Part | 讲什么 | 判定 | 理由 | 时间 |
-| --- | --- | --- | --- | --- |
-| Part 1 | Overview + 跑通 | 必做 | 建立 image / container 的直觉 | 20min |
-| Part 2 | Containerize | 必做 | 写第一个 Dockerfile | 40min |
-| Part 3 | Update app | 速览 | 只讲改代码后重建，自己推得出来 | 10min |
-| Part 4 | Share app | **跳过** | 推到 Docker Hub，阶段 C 才用得上 | 0 |
-| Part 5 | Persist DB | 必做 | volume 讲得最清楚的一篇 | 30min |
-| Part 6 | Bind mounts | 必做 | 开发时热更新要用 | 25min |
-| Part 7 | Multi-container | 必做 | 容器之间怎么互相访问 | 35min |
-| Part 8 | Compose | 必做 | 阶段 A 的核心，一条命令起全栈 | 40min |
-| Part 9 | Best practices | 必做 | 多阶段构建 + `.dockerignore` | 30min |
-| Part 10 | What next | **跳过** | 导流页，没有实际内容 | 0 |
+**路径一：[Get started with Docker containers](https://docs.docker.com/learn/paths/get-started-with-docker-containers/)**（4 篇，约 77 分钟）
+
+产出：说得清容器和镜像是什么，能跑容器、能保住数据、能用一条命令起多容器应用。
+
+| # | 内容 | 判定 | 时间 |
+| --- | --- | --- | --- |
+| 1 | [What is a container?](https://docs.docker.com/learn/content/what-is-a-container/) | 必做 | 12min |
+| 2 | [Run your first container](https://docs.docker.com/learn/content/run-your-first-container/) | 必做 | 20min |
+| 3 | [Keep data with volumes and bind mounts](https://docs.docker.com/learn/content/keep-data-with-volumes-and-bind-mounts/) | 必做 | 20min |
+| 4 | [Run a multi-container app with Compose](https://docs.docker.com/learn/content/run-a-multi-container-app-with-compose/) | 必做 | 25min |
+
+**路径二：[Build and share your own images](https://docs.docker.com/learn/paths/build-and-share-your-own-images/)**（4 篇，约 75 分钟）
+
+产出：能写 Dockerfile、知道镜像层和构建缓存怎么排、能用多阶段把镜像压小。
+
+| # | 内容 | 判定 | 时间 |
+| --- | --- | --- | --- |
+| 1 | [Write your first Dockerfile](https://docs.docker.com/learn/content/write-your-first-dockerfile/) | 必做 | 20min |
+| 2 | [How image layers and the build cache work](https://docs.docker.com/learn/content/how-image-layers-and-the-build-cache-work/) | 必做 | 20min |
+| 3 | [Shrink your image with multi-stage builds](https://docs.docker.com/learn/content/shrink-your-image-with-multi-stage-builds/) | 必做 | 20min |
+| 4 | [Share your image on Docker Hub](https://docs.docker.com/learn/content/share-your-image-on-docker-hub/) | **跳过** | 阶段 C 才用得上 |
+
+路径里的示例都是 Node.js 的 todo 应用。别因为是 Node 就走马观花——Dockerfile 的指令、层、缓存、多阶段这些概念与语言无关，第 2 节你要把它们换到 Spring Boot + Vite 上。
+
+### 完整 workshop 还在，但编号变了
+
+老的 10 个 Part workshop 没删，地址仍是 https://docs.docker.com/get-started/workshop/ 。变化是：**Overview 不再算 Part 1**，所以现在只有 Part 1~9，`02_our_app` 就是 Part 1。内容与上面两条路径高度重合，**做完路径就不用再做 workshop**；只有想按「一个应用从头到尾」的叙事再走一遍时才需要。
+
+| 现在的编号 | 内容 | 与路径的关系 |
+| --- | --- | --- |
+| Part 1 | Containerize an application | = 路径二第 1 篇 |
+| Part 2 | Update the application | 可跳过，改代码重建而已 |
+| Part 3 | Share the application | 跳过，= 路径二第 4 篇 |
+| Part 4 | Persist the DB | ⊂ 路径一第 3 篇 |
+| Part 5 | Use bind mounts | ⊂ 路径一第 3 篇 |
+| Part 6 | Multi-container apps | ⊂ 路径一第 4 篇 |
+| Part 7 | Use Docker Compose | ⊂ 路径一第 4 篇 |
+| Part 8 | Image-building best practices | ⊂ 路径二第 3 篇 |
+| Part 9 | What next | 导流页，跳过 |
 
 ### 官方文档里现在明确别读的
 
@@ -41,16 +68,34 @@ Docker 官方有一套 10 个 Part 的入门教程（workshop），用一个小 
 | Compose 的 `profiles` / `extends` / `secrets` 高级用法 | 真的需要时再查 |
 | Docker Desktop 各项设置 | 不用读，默认值够用 |
 | `docker` CLI 全量参考 | 永远不用读，用 `docker <命令> --help` |
+| Learn 的「Secure your software supply chain」路径（7 篇，全 Intermediate/Advanced） | 阶段 C 再读。讲 SBOM、镜像签名、Kyverno 拦截，入门阶段只会分散注意力 |
+| Learn 里所有 Docker Sandboxes 内容（3 条路径 + 6 篇） | 那是给 AI 编码 agent 用的隔离环境，与「部署自己的系统」无关 |
+| Docker Hardened Images（DHI）相关 | 阶段 C 做安全加固时再看 |
 
 ### 每站入口
 
-- **概念**：https://docs.docker.com/get-started/docker-overview/
-- **官方 workshop（Part 1~9）**：https://docs.docker.com/get-started/workshop/
-  进入后看左侧导航的 Part 1 到 Part 9（Part 10 是导流页，跳过），按顺序做。它是一步一条命令带你敲，每步都解释为什么，这正是「抄命令」和「学会」的区别。
+- **学习路径总览**：https://docs.docker.com/learn/paths/ （找不到东西时从这里进，别拼 URL）
+- **路径一（容器基础）**：https://docs.docker.com/learn/paths/get-started-with-docker-containers/
+- **路径二（镜像构建）**：https://docs.docker.com/learn/paths/build-and-share-your-own-images/
+- **概念参考**：https://docs.docker.com/get-started/docker-overview/ （「What is Docker?」，讲架构与底层技术，10 分钟）
+- **完整 workshop（Part 1~9）**：https://docs.docker.com/get-started/workshop/
+- **装 Docker**：https://docs.docker.com/get-started/get-docker/ （新版统一入口，按系统选）
+
+两条路径都是「一步一条命令 + 每步解释为什么」，这正是「抄命令」和「学会」的区别。
 
 ### 怎么读 Docker 官方文档（比读哪一篇更重要）
 
-Docker 文档每页结构固定，按这个顺序看效率最高：
+改版后文档分成五块，先认门再搜：
+
+| 区块 | 是什么 | 什么时候进 |
+| --- | --- | --- |
+| Learn | 学习路径 + 单个教程/视频 | 第一次学某个概念 |
+| Manuals | 某个产品的完整手册（Engine / Desktop / Compose） | 要系统搞懂一个产品 |
+| Guides | 按场景组织的做法（如 Java 容器化） | 要解决具体问题 |
+| Reference | CLI、Dockerfile、Compose 参数表 | 查参数，不读 |
+| Get started | 安装入口 + 旧教程 | 装环境 |
+
+每一页内部，按这个顺序看效率最高：
 
 1. **页面开头一两句话**——这页解决什么问题，先判断要不要读
 2. **Examples / Usage 代码块**——先看怎么用，不要从头逐字读
@@ -63,7 +108,7 @@ Docker 文档每页结构固定，按这个顺序看效率最高：
 
 https://yeasy.gitbook.io/docker_practice —— 中文入门书，概念讲得顺，但版本偏旧（部分命令参数已变），只当辅助理解。
 
-> 走完 Part 1~9（跳过 Part 4 和 Part 10）再回来做第 2 节。跳过这一步直接抄命令，结果就是「跑通了但不知道为什么」，换个项目又不会。
+> 走完上面 7 篇（跳过「Share your image on Docker Hub」）再回来做第 2 节。跳过这一步直接抄命令，结果就是「跑通了但不知道为什么」，换个项目又不会。
 
 ## 1. 环境：装 Docker（没装过就看这节）
 
@@ -96,7 +141,7 @@ docker run --rm hello-world
 
 **没有本机环境时的备选**
 
-如果暂时不方便装（比如公司电脑没权限），可以先用在线环境练 Part 1~5：
+如果暂时不方便装（比如公司电脑没权限），可以先用在线环境练路径一和路径二的前两篇：
 
 | 平台 | 免费额度 | 说明 |
 | --- | --- | --- |
@@ -115,7 +160,7 @@ docker run --rm hello-world
 
 ### 2.1 适配 starter-kit
 
-这一步是把 workshop 学到的东西搬到自己的项目上。每条后面标了「对应官方哪一篇」，不确定时回去查那一篇，不要凭感觉写。
+这一步是把路径里学到的东西搬到自己的项目上。每条后面标了「对应官方哪一篇」，不确定时回去查那一篇，不要凭感觉写。
 
 ```powershell
 cd d:\myfile\MY_CS61A\部署\starter-kit
@@ -132,7 +177,7 @@ copy .env.example .env
 # 改 .env：FRONTEND_DIR / BACKEND_DIR 指向你的真实项目
 ```
 
-- [ ] 前端 Dockerfile：node 构建 → nginx 托管静态文件（对应 workshop Part 2 + Part 9）
+- [ ] 前端 Dockerfile：node 构建 → nginx 托管静态文件（对应路径二第 1 篇 + 第 3 篇）
 - [ ] 后端 Dockerfile：多阶段构建、非 root（healthcheck 不写在 Dockerfile 里，而是写在 compose 的 `healthcheck` 段）
 - [ ] `nginx.conf`：`/api/` 反代到 `api:8080`，SSE 关 `proxy_buffering`
 - [ ] PG / Redis 不映射宿主机端口
@@ -141,7 +186,7 @@ copy .env.example .env
 
 ### 2.2 起全栈
 
-workshop Part 8 里你已经敲过 `docker compose up`，这里只多了 `--build`（强制重建镜像）和 `-d`（后台运行）。`config` 是排错用的前置检查，不属于主流程。
+路径一第 4 篇里你已经敲过 `docker compose up`，这里只多了 `--build`（强制重建镜像）和 `-d`（后台运行）。`config` 是排错用的前置检查，不属于主流程。
 
 ```powershell
 docker compose config          # 先校验语法和环境变量
@@ -152,7 +197,7 @@ docker compose logs -f api     # 看后端是否连上 PG
 
 ### 2.3 验证持久化
 
-回想 workshop Part 5 的实验：你当时是怎么证明数据真的存进卷里的？是 `restart`，还是把容器删掉？
+回想路径一第 3 篇的实验：你当时是怎么证明数据真的存进卷里的？是 `restart`，还是把容器删掉？
 
 `restart` 验证不了持久化——容器和它的可写层都还在，数据当然在。要删掉容器才能证明数据不在容器里。
 
@@ -172,7 +217,7 @@ docker compose up -d           # 重新创建容器
 | --- | --- | --- | --- |
 | Docker 多阶段构建 | 整页（不长） | 必读 15min | https://docs.docker.com/build/building/multi-stage/ |
 | Dockerfile 参考 | `RUN` `COPY` `WORKDIR` `ENV` `ARG` `USER` `HEALTHCHECK` | 查，不读 | https://docs.docker.com/reference/dockerfile/ |
-| Compose 文件参考 | `build` `image` `ports` `volumes` `depends_on` `healthcheck` `networks` `environment` | 查，不读 | https://docs.docker.com/compose/compose-file/ |
+| Compose 文件参考 | `build` `image` `ports` `volumes` `depends_on` `healthcheck` `networks` `environment` | 查，不读 | https://docs.docker.com/reference/compose-file/ |
 | Compose 启动顺序 | 整页（很短） | 必读 10min | https://docs.docker.com/compose/how-tos/startup-order/ |
 | 镜像构建最佳实践 | 整页 | 必读 15min | https://docs.docker.com/build/building/best-practices/ |
 | Spring Boot 容器化 | 「Layered JAR」与「非 root」两节 | 必读 20min | https://docs.spring.io/spring-boot/reference/packaging/container-images/index.html |
