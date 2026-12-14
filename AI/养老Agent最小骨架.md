@@ -7,13 +7,13 @@ tags:
   - 场景/个人项目
   - 状态/进行中
 created: 2026-12-11
-updated: 2026-12-11
+updated: 2026-12-14
 status: 进行中
 ---
 
 # 养老 Agent 最小骨架
 
-> **一句话结论**：这个骨架只做四件事——检索、带工具的模型调用、条件边回环、HTTP 暴露。**先不接真向量库也能跑通**（`RETRIEVAL_OFF=1`），确认图对了再接 Chroma。代码按 LangChain 1.x 写；装的是 0.3 见第五节「版本不匹配」。路线与甄选见 [养老Agent练习路线](养老Agent练习路线.md)。
+> **一句话结论**：这个骨架只做四件事——检索、带工具的模型调用、条件边回环、HTTP 暴露。**先不接真向量库也能跑通**（`RETRIEVAL_OFF=1`），确认图对了再接 Chroma。代码按 LangChain 1.x 写；装的是 0.3 见第五节「版本不匹配」。整体路线见 [AI 学习主计划](AI学习主计划.md) 阶段三。
 
 ## 一、依赖与目录
 
@@ -146,7 +146,6 @@ _FAKE_ORDERS = {
 def get_care_order_status(order_no: str) -> str:
     """查询居家养老服务工单状态。order_no 是工单号，例如 GD2026001。"""
     return _FAKE_ORDERS.get(order_no, f"未找到工单 {order_no}，请确认工单号或联系街道受理窗口")
-
 
 tools = [get_care_order_status]
 tools_by_name = {t.name: t for t in tools}
@@ -332,7 +331,7 @@ uvicorn app:app --reload      # 起服务
 1. **检索重写**：把用户口语化的问题先改写成检索友好的查询（query rewriting），准确率提升最明显
 2. **重排**：检索 top-20 后用 rerank 取 top-4，比直接调 k 有效
 3. **持久化 checkpointer**：换 `SqliteSaver`，重启不丢对话
-4. **评估**：30 条标准问题 + 期望要点，跑批出数字（见路线的阶段 4）
+4. **评估**：30 条标准问题 + 期望要点，跑批出数字（见主计划阶段二）
 5. **流式输出**：`graph.stream()` + SSE，前端体验差别很大
 
 ## 十、参考
