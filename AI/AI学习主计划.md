@@ -116,13 +116,36 @@ status: 进行中
 
 ### 必学（约 6–8h，面应用/Agent 岗的下限，W0–W1 完成）
 
-| # | 概念 | 验收到什么程度 | 和你工作的关系（必须能说出来） | 看什么 |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | Self-Attention / Transformer | 不用公式讲清 Q/K/V 各在做什么；为什么 Attention 让每个 token 能直接看到全局（对比 RNN 逐步传递） | Attention 是 O(n²) → 序列越长越慢越贵 → 这就是 RAG 要分块、不能把整个知识库塞进上下文的根本原因；长序列「中间遗忘」→ 检索结果排序有讲究 | 李宏毅频道搜 `Transformer` / `Self-Attention`（2024 机器学习课程那一讲） |
-| 2 | Embedding / 向量语义 | 讲清「语义相近的文本向量相近」、相似度怎么比（余弦） | RAG 为什么能语义检索而不是关键词匹配；换 embedding 模型必须重建索引（维度不同）；中英文要用对应 embedding | LangChain embedding 文档 + 李宏毅讲词向量 |
-| 3 | Tokenization | 知道文本进模型前被切成 token；1 token ≈ 0.75 英文词 / 1~2 汉字 | 上下文窗口的「k tokens」能装多少中文；prompt 写一堆却超 token；计费按 token | OpenAI tokenizer 演示 |
-| 4 | 幻觉与上下文窗口的来源 | 讲清模型是「预测下一个 token」，没有事实库，所以会编；上下文窗口是能看到的 token 上限 | RAG 的本质 = 把事实塞进上下文让模型基于事实预测；「资料里没有就拒答」必须靠约束，模型本身不知道自己不知道 | OpenAI / Anthropic 的 prompt guide 里关于幻觉的部分 |
-| 5 | 训练 vs 推理 vs 微调 vs RAG | 一张表说清各自解决什么问题、什么时候用哪个 | 为什么你的场景选 RAG 而不是微调（数据量、成本、更新频率） | 任意一篇对比文章，或吴恩达《AI for Everyone》相关讲 |
+**1. Self-Attention / Transformer**
+- 验收到什么程度：不用公式讲清 Q/K/V 各在做什么；为什么 Attention 让每个 token 能直接看到全局（对比 RNN 逐步传递）
+- 和你工作的关系：Attention 是 O(n²) → 序列越长越慢越贵 → 这就是 RAG 要分块、不能把整个知识库塞进上下文的根本原因；长序列「中间遗忘」→ 检索结果排序有讲究
+- 看什么（链接已验证 2026-12-14；2024 春课名是《生成式人工智能导论》，不是《机器学习》，经典 Self-Attention 详解挂在该页 Extra Materials）：
+  - 官方课程主页（视频 + 课件 PDF + YouTube 直链，一页搞定）：https://speech.ee.ntu.edu.tw/~hylee/genai/2024-spring.php
+  - 入门·第10讲「今日的语言模型是如何做文字接龙的 — 浅谈 Transformer」：YouTube https://youtu.be/uhNsUCb2fJI ／ B 站 https://www.bilibili.com/video/BV1Ub421a7dD/
+  - 经典详解（Self-Attention 讲透在这里）·Transformer（上）https://youtu.be/n9TlOhRjYoc ／（下）https://youtu.be/N6aRv06iv2g
+  - 那讲的课件 PDF（即文字版）：https://speech.ee.ntu.edu.tw/~hylee/genai/2024-spring-course-data/0503/0503_transformer.pdf
+  - 完整文字版教程（不想看视频就读它）：https://github.com/datawhalechina/leedl-tutorial
+  - 文字 ↔ 视频对照表（跳着看）：https://datawhaler.feishu.cn/sheets/YVTHsOKoWh44EgtA11bcUMSQnsd
+
+**2. Embedding / 向量语义**
+- 验收到什么程度：讲清「语义相近的文本向量相近」、相似度怎么比（余弦）
+- 和你工作的关系：RAG 为什么能语义检索而不是关键词匹配；换 embedding 模型必须重建索引（维度不同）；中英文要用对应 embedding
+- 看什么：LangChain embedding 文档 + 李宏毅讲词向量
+
+**3. Tokenization**
+- 验收到什么程度：知道文本进模型前被切成 token；1 token ≈ 0.75 英文词 / 1~2 汉字
+- 和你工作的关系：上下文窗口的「k tokens」能装多少中文；prompt 写一堆却超 token；计费按 token
+- 看什么：OpenAI tokenizer 演示
+
+**4. 幻觉与上下文窗口的来源**
+- 验收到什么程度：讲清模型是「预测下一个 token」，没有事实库，所以会编；上下文窗口是能看到的 token 上限
+- 和你工作的关系：RAG 的本质 = 把事实塞进上下文让模型基于事实预测；「资料里没有就拒答」必须靠约束，模型本身不知道自己不知道
+- 看什么：OpenAI / Anthropic 的 prompt guide 里关于幻觉的部分
+
+**5. 训练 vs 推理 vs 微调 vs RAG**
+- 验收到什么程度：一张表说清各自解决什么问题、什么时候用哪个
+- 和你工作的关系：为什么你的场景选 RAG 而不是微调（数据量、成本、更新频率）
+- 看什么：任意一篇对比文章，或吴恩达《AI for Everyone》相关讲
 
 **必学总验收**：合上资料，能在白板上 5 分钟画出「用户问题 → embedding → 相似度检索 → 塞进 prompt → 模型预测 token → 输出」这条链路，每一步标上「为什么需要、不做会怎样」。
 
@@ -132,7 +155,7 @@ status: 进行中
 
 ### 材料取舍
 
-- 李宏毅的课**不要全看**，视频量极大。只看 Transformer / Attention / 词向量三讲，给检索关键词不给死课号（课程每年更新，课号会失效）。
+- 李宏毅的课**不要全看**，视频量极大。只看 Transformer / Attention / 词向量三讲。上面已钉死并验证（2026-12-14）；万一链接失效，以官方主页 `https://speech.ee.ntu.edu.tw/~hylee/` 为准重新搜，别信第三方搬运的旧课号。
 - 必学**不要求做题、不要求推导**，要求「能用自己的话讲出来 + 关联到工作」。发现自己在背公式就是跑偏了。
 
 ---
@@ -449,7 +472,9 @@ uv run mcp dev server.py   # 起服务并打开 MCP Inspector（需要 npx）
 | 阶段 | 资料 | 链接 | 验证状态 |
 | :--- | :--- | :--- | :--- |
 | 前置 | Python 官方中文教程 | `https://docs.python.org/zh-cn/3/tutorial/` | — |
-| 前置 | 李宏毅课程（搜 Transformer/Attention/词向量） | `https://www.youtube.com/@HungyiLeeNTU` | — |
+| 前置 | 李宏毅《生成式人工智能导论》2024 春（官方主页：视频 + 课件 PDF） | `https://speech.ee.ntu.edu.tw/~hylee/genai/2024-spring.php` | ✅ 已访问 |
+| 前置 | 李宏毅 YouTube 官方频道 | `https://www.youtube.com/@HungyiLeeNTU` | ✅ 已确认（搬运视频描述标注为老师主页） |
+| 前置 | 李宏毅课程文字版 + 文字/视频对照表 | `https://github.com/datawhalechina/leedl-tutorial` + `https://datawhaler.feishu.cn/sheets/YVTHsOKoWh44EgtA11bcUMSQnsd` | 搜索确认存在 |
 | W1–W2 | uv 官方文档 | `https://docs.astral.sh/uv/` | — |
 | W1–W2 | Pydantic 官方文档 | `https://docs.pydantic.dev/latest/` | — |
 | W1–W2 | OpenAI Tokenizer | `https://platform.openai.com/tokenizer` | — |
