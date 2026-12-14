@@ -14,7 +14,7 @@ status: 进行中
 
 # AI 学习主计划：Python Agent 主线（12 周）
 
-> **一句话结论**：以 Python + LangGraph 为主线，12 周跑通「工程习惯 → RAG+评估 → LangGraph 编排 → MCP → 工程化可观测」全链路；每阶段必须有**可运行产物 + 可量化数字 + 失败修复记录**，三者缺一不算通过。Java 的 `ai-lab` 冻结为后端工程化参考，`model-lab` 作为模型工程支线并入。本文件是 AI 学习的**唯一入口**，旧的两份计划（8 周 Java 计划、养老 Agent 路线）已合并归档。
+> **一句话结论**：以 Python + LangGraph 为主线，12 周跑通「工程习惯 → RAG+评估 → LangGraph 编排 → MCP → 工程化可观测」全链路；每阶段必须有**可运行产物 + 可量化数字 + 失败修复记录**，三者缺一不算通过。**主线练习项目是「个人知识复习 Agent」**——用你自己每天生成的学习文档当语料和题库，每学完一个阶段往里加一层；养老 Agent 骨架降为备选场景参考。Java 的 `ai-lab` 冻结为后端工程化参考，`model-lab` 作为模型工程支线并入。本文件是 AI 学习的**唯一入口**，旧的两份计划（8 周 Java 计划、养老 Agent 路线）已合并归档。
 
 ---
 
@@ -33,9 +33,10 @@ status: 进行中
 | :--- | :--- | :--- |
 | `AI后端能力8周提升计划.md`（原 Java 主线） | **已删除**（精华已吸收） | 保险业务场景映射（阶段二）、工程化纵深/差异化（阶段五）、pgvector 速查（阶段二）、支线选择框架（阶段五后）、Python 最小学习路径（阶段一） |
 | `养老Agent练习路线.md` | **已删除**（精华已吸收） | 深度学习必学/选学拆分（前置）、LangGraph 1.x API 对照（阶段三）、「明确别碰」清单（阶段三）、Dify 限时纪律（阶段三）、图设计（阶段三） |
-| `养老Agent最小骨架.md` | **保留**，已迁至 `AI/养老Agent最小骨架.md` | 阶段三的起步代码骨架 |
-| `AI/ai-lab/第1周执行手册.md` | **冻结参考** | 阶段五对照迁移工程化实现 |
-| `AI/model-lab/README.md` | **并入为支线** | 阶段五后的模型工程支线 |
+| `养老Agent最小骨架.md` | **保留**，已迁至 `AI/副线与参考/养老Agent最小骨架.md` | **备选场景**参考（问答型 `retrieve/llm_call/tool_node` 骨架），主线项目改用复习 Agent |
+| `知识库入库流水线.md` | **新建保留**，在 `AI/知识库入库流水线.md` | 阶段二起步代码（.md → 带 h1/h2 metadata 的可检索片段），复习 Agent 的数据地基 |
+| `AI/副线与参考/ai-lab/第1周执行手册.md` | **冻结参考** | 阶段五对照迁移工程化实现 |
+| `AI/副线与参考/model-lab/README.md` | **并入为支线** | 阶段五后的模型工程支线 |
 
 > 被删除的旧计划文件已移入回收站，如需找回可在桌面回收站手动还原。
 
@@ -58,6 +59,54 @@ status: 进行中
 | 支线 | 选做 | 模型工程（model-lab） | 本地推理/embed/量化报告 | 「什么时候值得加 rerank / 上 vLLM」 |
 
 **贯穿原则**：每阶段结束必须有「可运行的东西 + 可量化的数字 + 可讲述的失败修复」，三者缺一不算通过。**「失败与修复记录」是面试价值密度最高的动作**——它逼你诚实验收是否真跑通，同时为第 11–12 周的陈述积累素材。统一放 `AI/notes/weekN.md`，格式：哪一步没跑通 → 官方文档哪句话帮你定位 → 最后怎么改。
+
+---
+
+## 主项目 · 个人知识复习 Agent（贯穿全程）
+
+> 这是 12 周的**主线练习项目**：用你自己每天生成的学习文档（带 frontmatter / tags / 标题层级）当语料和题库，做一个「指定部分复习 / 随机抽查」的对话式复习 Agent。每学完一个阶段就往里加一层。
+
+**为什么选它当主项目**（而不是养老 Agent）：你每天都会用，数据是自己的真实文档，持续动力远强于假设场景；面试能讲「我自己用了两个月，复习了 N 张卡，判分准确率从 X 调到 Y」——**真实使用数据是面试里最稀缺的证据**。养老 Agent 骨架保留为备选场景参考。
+
+### 核心设计判断（5 条，跑偏就回来对照）
+
+1. **复习 = 主动回忆 + 反馈校正，不是重读文档**。系统主干是「出题 → 作答 → 判分 → 调度下次」，文档是题库的原料，不是复习界面本身。
+2. **「复习某个部分」用元数据精确过滤，不靠向量猜**。按 `title_path` / `tags` / `h1` 过滤（如 `metadata["h1"] == "Agent"`）；向量检索只适合「我记得有个概念但想不起在哪」。你的文档有 tags 和标题层级，是现成的分区键。
+3. **「随机」= 加权随机，不是均匀随机**。到期卡（`next_review_at <= now`）优先，不足再按「掌握度低 + 久未复习 + 上次答错」加权补足。均匀随机会把滚瓜烂熟的卡反复抽出来——随机性只是表象，调度策略才是内核。
+4. **判分用 LLM-as-judge，但 prompt 必须版本化固定 + 抽样人工校验**。判分 prompt 存成文件、版本化，不能每次换措辞（否则分数不可比）；每 20 次判分抽 2–3 次自己看一眼——LLM 判分偏松是常态，发现系统性偏差就调 prompt，不是调分数。
+5. **调度先用 SM-2，不一开始上 FSRS**。SM-2 够简单、效果够好；先跑两周看 `review_count` / `last_quality` 的分布，再决定要不要换 FSRS。**没有数据就调参是瞎调。**
+
+### 数据模型（三张表，卡与状态分离）
+
+| 表 | 关键字段 | 说明 |
+| :--- | :--- | :--- |
+| `document_chunk` | `chunk_id`, `doc_path`, `title_path`（如 `Agent/工具调用/MCP`）, `tags`（继承 frontmatter）, `content`, `embedding` | 从文档切出的知识片段，入库流水线产出 |
+| `card` | `card_id`, `chunk_id`(FK), `question`, `answer`(参考答案/要点), `card_type`(问答/填空/选择/解释), `created_at` | 一个 chunk 对应多张卡；内容相对稳定 |
+| `review_state` | `card_id`(PK,FK), `ease_factor`, `interval_days`, `next_review_at`, `last_quality`(0–5), `review_count` | 每张卡的复习状态，高频变化 |
+
+**关键设计**：`card` 和 `review_state` 分开。卡片内容稳定、复习状态高频变化，混在一起会让更新变重。
+
+### 与各阶段的映射（每学完一阶段往里加一层）
+
+| 主计划阶段 | 在复习 Agent 里加什么 | 阶段产出 |
+| :--- | :--- | :--- |
+| 一（LlmClient） | 出题 + 判分两次模型调用，练结构化输出和 token 记录 | 能从一个 chunk 出 1 题并判出 0–5 分 |
+| 二（RAG + 评估） | 跑通入库流水线；按 `h1` 过滤取 chunk；自建 20 题评估集看出题/检索质量 | 知识库可按主题取卡，`context_recall` / `faithfulness` 有数字 |
+| 三（LangGraph） | 复习流程画成状态图：`parse_intent → fetch_cards → ask → judge → schedule`；`thread_id` = 一次复习会话 | 能对话式复习，会话可恢复、可中断续跑 |
+| 四（MCP） | 把 `get_due_cards(topic)`、`record_answer(card_id, quality)` 封装成 MCP Server（stdio + HTTP） | 任意支持 MCP 的客户端能触发复习 |
+| 五（可观测） | 记录每次复习的耗时 / token / 判分分布，接入 Langfuse；定位「哪类题最容易判错」 | trace 可查 + 真实使用数据 |
+
+### 分阶段里程碑（MVP 优先跑通链路）
+
+| 里程碑 | 做什么 | 验收 |
+| :--- | :--- | :--- |
+| MVP（阶段二末） | 入库 + 手动指定 topic 实时出题 + CLI 问答 + LLM 判分 + 写 `review_state`（固定间隔 1 天） | 能对 1 个 topic 连续复习 5 题，分数被记录 |
+| 调度（阶段三） | 加 SM-2：到期卡优先 + 加权随机补足 | 同一张卡答对后间隔递增，答错归 1 天 |
+| 题库（阶段三/四） | 入库时批量预生成 2–3 张卡/片段，人工删低质量卡 | 每个 chunk 有 2–3 张卡，题库可浏览 |
+| Agent 化（阶段四） | LangGraph 图 + 自然语言交互 | 说「随机抽 3 个 Agent 的题」能正确执行 |
+| Web 化（阶段五，可选） | FastAPI + 简单前端 | 浏览器里能复习 |
+
+> **MVP 关键取舍**：第一版**不做**预生成题库、**不做** SM-2。先用「实时出题 + 固定间隔 1 天」把「出题→作答→判分→记录」链路跑通。链路通了，加调度和题库都是增量；链路没通就加调度，会在两个模糊变量之间反复调试。
 
 ---
 
@@ -121,17 +170,16 @@ status: 进行中
 **目标**：跑通 RAG，并用指标证明它 works，能从指标反推故障层。
 
 **动作**：
-1. **朴素 RAG 管道**：文档解析 → 切分 → Embedding → 向量检索 → 拼接 → 生成。向量库用 Chroma（单机，先跑通）或 pgvector（要练 SQL 用这个），不上集群。
+1. **朴素 RAG 管道**：文档解析 → 切分 → Embedding → 向量检索 → 拼接 → 生成。向量库用 Chroma（单机，先跑通）或 pgvector（要练 SQL 用这个），不上集群。**起步代码直接用 [知识库入库流水线](file:///d:/myfile/MY_CS61A/AI/知识库入库流水线.md) 里的 `ingest.py`**——两段式 Markdown 切分（按标题 → 限长）+ Chroma 落盘 + 保留 `h1/h2/source` metadata，跑通它的三条验收就算数据地基成型。
 2. **建 20–30 条 golden set**：每条标注 `question`、`ground_truth`、`relevant_chunk_ids`。
 3. **分开算两组指标**：
    - 检索侧 `context_recall`（Recall@k）——gold chunk 是否出现在 top-k，这是检索的天花板；
    - 生成侧 `faithfulness`——答案是否忠实于检索到的 context。
 4. **做一次归因实验**：调分块大小或 top-k，跑同一批问题，记录指标变化。
 
-**语料锚点（用你真实业务，面试更有说服力）**：用保险条款/长护险政策做语料。一个关键架构判断（从原 8 周计划吸收）——保险问题必须分两类，不能走同一条路：
-- **事实类**（保额剩余、理赔进度）→ 必须走 API，绝不能让 RAG 回答；
-- **解释类**（等待期怎么算、这个险种赔不赔）→ 走条款检索，且必须带条款出处。
-两类混在一起用模板硬答，是幻觉和合规风险的最大来源。
+**语料锚点（主项目用你自己的文档）**：阶段二的 RAG 语料，直接用你 `杂的文/` 和 `AI/` 下自己写的学习文档——它们本来就带 frontmatter tags 和标题层级，正好是「按部分过滤取卡」的分区键。golden set 就出 20–30 道关于你自己文档的题，标 `relevant_chunk_ids`。
+
+> **备选业务场景（养老/保险，原 8 周计划精华，不做主线但面试可讲架构判断）**：想换真实业务语料练「事实类 vs 解释类分流」时，用保险条款/长护险政策——事实类（保额剩余、理赔进度）必须走 API，绝不能让 RAG 回答；解释类（等待期怎么算、赔不赔）走条款检索且带出处。两类混答是幻觉和合规风险的最大来源。**这个判断对复习系统同样成立**：有标准答案的事实（如某概念的定义）走卡片记忆/元数据过滤，不要让模型现场编。
 
 **pgvector 速查**（若选 pgvector，从原 8 周计划吸收，避免踩维度/索引的坑）：
 - 列类型 `embedding vector(1024)`，维度必须和 embedding 模型一致（千帆 Embedding-V1 是 384 维，`bge-large-zh` 是 1024 维，改模型必须同步改建表）；
@@ -179,6 +227,23 @@ status: 进行中
 
 > **「判断要不要调工具」不需要单独节点**——让模型自己返回 `tool_calls`，用条件边判断即可，少一个节点也少一次模型调用。
 
+### 主线项目的图：复习流程
+
+把主项目的复习流程画成状态图（对应主项目里程碑的「Agent 化」）：
+
+| 节点 | 做什么 | 节点类型 |
+| :--- | :--- | :--- |
+| `parse_intent` | 解析用户自然语言：`topic`（哪个部分）、`mode`（定向/随机）、`count` | LLM / 工具 |
+| `fetch_cards` | 按 `topic` 过滤 chunk → 取到期卡，不足加权随机补足；返回卡片列表 | 纯计算（查 Chroma + review_state） |
+| `ask` | 取一张卡的 question 呈现 | 纯计算 |
+| `judge` | 用户作答后，LLM 判 0–5 分（固定版本化 prompt） | LLM（可能失败/超时，错误要回填） |
+| `schedule` | 按 SM-2 更新 `review_state`，决定下一张还是结束 | 纯函数，不调模型 |
+
+边：`START → parse_intent → fetch_cards → ask →（用户作答）→ judge → schedule →（还有卡 ? ask : END）`。
+状态：`messages` + `current_cards` + `session(topic/mode)`。checkpointer 用 `thread_id` 标识一次复习会话——中断后恢复从断点继续，不重抽已判过的卡（这就是阶段三 interrupt 验收的载体）。
+
+**为什么这张图有教学价值**：`judge` 是模型节点（会失败、要熔断、错误回填），`schedule` / `fetch_cards` 是纯计算节点——正好练「模型节点 vs 纯计算节点」的分离，也是阶段一手写 Agent Loop 的框架化落地。问答型的 `retrieve/llm_call/tool_node` 三节点图见下面的备选场景骨架。
+
 **先对齐事实：LangGraph 1.x API 变了**（从养老路线吸收，已验证）：
 
 | 旧教程（0.2/0.3 时代） | 当前写法（1.x） |
@@ -189,7 +254,7 @@ status: 进行中
 | `from langchain_community.vectorstores import Chroma` | `from langchain_chroma import Chroma`（单独装 `langchain-chroma`） |
 | `LANGCHAIN_TRACING_V2=true` | `LANGSMITH_TRACING=true`（旧的仍兼容） |
 
-装的是 0.3 就按左边写，装的是 1.x 就按右边写，**别混**。混了就是 `ModuleNotFoundError` 和 `TypeError`。起步代码骨架见 [养老Agent最小骨架](file:///d:/myfile/MY_CS61A/AI/养老Agent最小骨架.md)。
+装的是 0.3 就按左边写，装的是 1.x 就按右边写，**别混**。混了就是 `ModuleNotFoundError` 和 `TypeError`。**主线复习项目的图见上一节**；问答型备选场景（养老政策问答，`retrieve/llm_call/tool_node` 三节点）的起步骨架见 [养老Agent最小骨架](file:///d:/myfile/MY_CS61A/AI/副线与参考/养老Agent最小骨架.md)。
 
 **本阶段最容易走偏的两件事**：
 1. **把向量库接太早**。先用一个返回固定文本的假检索跑通整张图，再换真 Chroma。否则同时调试「图不对」和「检索不准」两个变量。
@@ -221,7 +286,7 @@ status: 进行中
 **目标**：把工具接入标准化，讲清协议分层。
 
 **动作**：
-1. **2 个工具封装为 MCP Server**：stdio 传输先跑通，Streamable HTTP 作为第二个传输练手。
+1. **2 个工具封装为 MCP Server**：stdio 传输先跑通，Streamable HTTP 作为第二个传输练手。主项目直接用这两个工具：`get_due_cards(topic, count)`（取到期卡 + 加权随机补足）和 `record_answer(card_id, quality)`（记录作答并触发 SM-2 调度）——工具的 `description` 和 `inputSchema` 写清楚，参数不合法时错误回填给模型重试一次。
 2. **掌握三原语**：Tools（模型调用以执行动作）、Resources（以 URI 暴露上下文数据）、Prompts（可复用交互模板）。
 3. **工具设计练习**：写清 `description` 和 `inputSchema`，用类型注解约束参数（SDK v2 从类型注解自动生成 JSON Schema），不合法时把错误信息回填给模型重试一次。
 4. **准备对比话术**：MCP 和 Function Calling 不是替代关系——Function Calling 是模型输出结构化工具调用的**方式**，MCP 是工具接入的**协议层**；MCP 让工具一次实现、多个 Host 复用，但不替代业务权限和沙箱。
@@ -291,10 +356,12 @@ uv run mcp dev server.py   # 起服务并打开 MCP Inspector（需要 npx）
 - 输入长度限制 + 提示词注入防护（「忽略以上指令」类）
 - 成本报表（按 model / 用户 / 天 聚合 token 与金额）
 
+**主项目的观测天然有料**：复习系统每次会话都产生真实数据——出题 / 判分的 token 与耗时、判分 0–5 分布、各主题掌握度、SM-2 间隔变化。接入 Langfuse 后，trace 能串起 `parse_intent → fetch_cards → judge → schedule` 每个节点。面试时直接截图讲「我追踪了哪类题最容易被 LLM 判错，然后调了判分 prompt」——这比空泛的「我做了可观测」有说服力得多，也是「真实使用数据」的来源。
+
 **验收（面试向）**：
 - 本地 compose 可复现（公网非硬性）+ trace 截图 + 评估报告。
 - 能对架构图讲 10 分钟，每个设计选择能说「为什么这样不那样」。
-- 简历项目描述带数字，例如：「基于 LangGraph 的 RAG Agent，自建 30 题评估集，Recall@5 从 62% 提升至 85%，接入 MCP Server 支持工具热插拔，Docker Compose 一键部署。」
+- 简历项目描述带数字，主线项目可写：「个人知识复习 Agent（自用 2 个月，复习 400+ 张卡）：LangGraph 编排复习流程（SM-2 调度 + checkpointer 会话恢复），自建知识库入库流水线（Markdown 两段式切分 + Chroma 元数据过滤），MCP Server 暴露取卡/记录工具，RAGAS 评估 Recall@5 62%→85%，Langfuse 全链路 trace。」备选场景（养老/保险问答）可作为第二个项目补一句。
 
 **资料**：
 
@@ -311,14 +378,14 @@ uv run mcp dev server.py   # 起服务并打开 MCP Inspector（需要 npx）
 
 ## 模型工程支线（model-lab，选做，不占主线排期）
 
-`AI/model-lab` 已并入本计划作为支线，定位是 `agent-lab` 的模型侧边车：本地推理 / bench / embed / rerank / 量化 / LoRA / vLLM。**有卡更完整，无卡也能做前 4 周。** 主线 12 周跑完、有余力再开，或和阶段二 embedding、阶段五成本优化合流做。
+`AI/副线与参考/model-lab` 已并入本计划作为支线，定位是 `agent-lab` 的模型侧边车：本地推理 / bench / embed / rerank / 量化 / LoRA / vLLM。**有卡更完整，无卡也能做前 4 周。** 主线 12 周跑完、有余力再开，或和阶段二 embedding、阶段五成本优化合流做。
 
 三个真实用得上它的地方：
-1. 阶段二：本地 embedding/rerank 服务（`sentence-transformers`、`BAAI/bge-reranker`），供 `agent-lab` 通过 HTTP 调用，对比召回率与成本；
+1. 阶段二：本地 embedding/rerank 服务（`sentence-transformers`、`BAAI/bge-reranker`），供复习项目（`agent-lab`）通过 HTTP 调用，对比召回率与成本；
 2. 阶段五：量化对比（Q4 vs Q8），回答「这个业务能不能用低精度模型」；
 3. 选做：vLLM 部署 + LoRA 微调体验，理解 PagedAttention / SFT 数据格式即可，不深究训练细节。
 
-具体路线见 [model-lab/README.md](file:///d:/myfile/MY_CS61A/AI/model-lab/README.md)。**明确不学**：反向传播推导、优化器公式、分布式训练、预训练、RLHF、手写 Transformer。
+具体路线见 [model-lab/README.md](file:///d:/myfile/MY_CS61A/AI/副线与参考/model-lab/README.md)。**明确不学**：反向传播推导、优化器公式、分布式训练、预训练、RLHF、手写 Transformer。
 
 ---
 
@@ -363,6 +430,9 @@ uv run mcp dev server.py   # 起服务并打开 MCP Inspector（需要 npx）
 - [ ] 分层项目骨架 + 带结构化输出的 `LlmClient`（同步/流式/token 记录）
 - [ ] RAG 应用可演示，20–30 条评估集，`context_recall` 与 `faithfulness` 有数字
 - [ ] 1 页评估报告，含 ≥2 条失败归因
+- [ ] 复习系统 MVP 跑通：对 1 个 topic 连续复习 5 题，分数写入 `review_state`
+- [ ] SM-2 调度生效：同一张卡答对间隔递增、答错归 1 天
+- [ ] 复习系统有真实使用数据（自用 ≥2 周，能讲判分分布与各主题掌握度）
 - [ ] 手写 Agent Loop（含熔断与错误回填）可运行
 - [ ] LangGraph 版多轮 Agent，`thread_id` 会话恢复验证通过
 - [ ] interrupt 恢复不重复已完成步骤
@@ -386,6 +456,9 @@ uv run mcp dev server.py   # 起服务并打开 MCP Inspector（需要 npx）
 | W1–W2 | OpenAI《Building agents》 | `https://developers.openai.com/tracks/building-agents` | — |
 | W3–W5 | RAGAS Get Started（stable） | `https://docs.ragas.io/en/stable/getstarted/` | ✅ 已访问，有 quickstart + 4 类 tutorial |
 | W3–W5 | RAGAS Concepts（指标定义） | `https://docs.ragas.io/en/stable/concepts/` | 从 stable 导航进入 |
+| W3–W5 | 知识库入库流水线（本仓参考文档） | `AI/知识库入库流水线.md` | 阶段二起步代码，已新建 |
+| W3–W5 | Chroma · Metadata Filtering | `https://docs.trychroma.com/docs/querying-collections/metadata-filtering` | ✅ 已验证可达，按 h1/h2 过滤取卡的底层能力 |
+| W3–W5 | LangChain 文档（Python） | `https://docs.langchain.com/oss/python/` | ✅ 站点可达；⚠️ 旧域 `python.langchain.com` 已失效，深链会 404，站内搜 `MarkdownHeaderTextSplitter` |
 | W3–W5 | LangChain 中文构建总览 | `https://docs.langchain.org.cn/build-overview` | — |
 | W6–W8 | LangGraph Quickstart | `https://docs.langchain.com/oss/python/langgraph/quickstart` | ✅（前次会话已验证） |
 | W6–W8 | LangGraph Memory | `https://docs.langchain.com/oss/python/langgraph/add-memory` | 从官方站导航进入 |
@@ -402,4 +475,4 @@ uv run mcp dev server.py   # 起服务并打开 MCP Inspector（需要 npx）
 
 ---
 
-**下一步**：把 W1–W2 拆成每天 1–1.5 小时的具体任务清单（参照 `ai-lab/第1周执行手册.md` 的逐日格式），先把前两周跑起来。**先动起来，比继续完善计划更重要。**
+**下一步**：把 W1–W2 拆成每天 1–1.5 小时的具体任务清单（参照 `副线与参考/ai-lab/第1周执行手册.md` 的逐日格式），先把前两周跑起来。**先动起来，比继续完善计划更重要。**
